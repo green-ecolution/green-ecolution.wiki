@@ -1,0 +1,1 @@
+**TODO:** Describe architecture in frontend
