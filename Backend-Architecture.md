@@ -1,1 +1,0 @@
-**TODO:** Descirbe Architecture in Backend
