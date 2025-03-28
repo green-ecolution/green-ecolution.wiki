@@ -1,6 +1,6 @@
 Green Ecolution uses **Kubernetes** as its orchestration system to manage and scale its application deployments. Kubernetes is an open-source container orchestration platform that automates the deployment, scaling, and management of containerized applications.
 
-<img src="https://github.com/user-attachments/assets/f92216e7-33dc-4c0d-8875-f8f443ca23a9" width="80%">
+<img src="https://github.com/user-attachments/assets/f92216e7-33dc-4c0d-8875-f8f443ca23a9">
 
 ## Architecture
 The Green Ecolution project follows a structured deployment pipeline that spans multiple environments:
