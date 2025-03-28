@@ -32,5 +32,5 @@ These components are deployed as separate **Pods** within the cluster and are ex
 ## Deployment Automation
 With ArgoCD in place, every change in the repositories triggers an automated deployment process, ensuring a seamless and controlled release pipeline.
 
-This setup allows Green Ecolution to efficiently manage deployments, scale applications dynamically, and ensure high availability within the Kubernetes cluster.
+This setup allows us to efficiently manage deployments, scale applications dynamically, and ensure high availability within the Kubernetes cluster.
 
