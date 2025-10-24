@@ -1,0 +1,1 @@
+A demo setup is described in [Backend Demo Setup](https://github.com/green-ecolution/green-ecolution-backend/wiki/Demo-Setup). Also refer to the [docker-compose.yaml](https://github.com/green-ecolution/green-ecolution-backend/blob/develop/.docker/docker-compose.yaml) file in backend repository.

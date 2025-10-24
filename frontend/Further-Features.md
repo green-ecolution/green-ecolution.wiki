@@ -1,0 +1,2 @@
+Some potential features and improvements were discussed but not implemented due to time constraints.  
+These ideas are described in detail [here in the backend documentation](https://github.com/green-ecolution/green-ecolution-backend/wiki/Further-Features).
