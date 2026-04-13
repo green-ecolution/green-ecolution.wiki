@@ -1,89 +1,101 @@
-The system's behavior can be customized through a configuration file or environment variables. Below is an overview of the key configuration options and their purpose. An example file can be found [here](https://github.com/green-ecolution/green-ecolution-backend/blob/develop/.docker/config.default.yaml). The enviroment variable are defined with the prefix `GE` an a seperator `_`. So the following value `server.database.username` will be translated into `GE_SERVER_DATABASE_USERNAME`.
+The backend is configured through a YAML file **or** environment variables. Environment variables take precedence and follow the prefix `GE_` with `_` as the key separator, e.g. `server.database.username` ⇔ `GE_SERVER_DATABASE_USERNAME`.
 
-## Location of the configuration file
+The canonical reference lives in the monorepo at [`config/config.default.yaml`](https://github.com/green-ecolution/green-ecolution/blob/main/config/config.default.yaml).
 
-The configuration file must be placed in the `config/` directory. The base name of the configuration file must be `config.<env>.yaml`. The application is loaded based on the`ENV`environment variable. If the`ENV`environment is set to`ENV=local`, the system will look for a configuration file `config/config.local.yaml`. If the `ENV`environment variable isn't set, it defaults to`dev`and looks for the`config/config.dev.yaml` configuration file on startup.
+## Where the config is loaded from
 
-## Dashboard Settings
+The application reads `config/config.<env>.yaml` on startup. `<env>` is selected by the `ENV` environment variable (defaults to `dev`). A typical repo layout:
 
-| Variable          | Description                      | Example Value               |
+```
+config/
+├── config.default.yaml   # tracked defaults
+├── config.dev.yaml       # local development
+├── config.stage.yaml     # stage deployment
+└── config.prod.yaml      # production deployment
+```
+
+## Dashboard
+
+| Key               | Description                      | Example                     |
 | ----------------- | -------------------------------- | --------------------------- |
 | `dashboard.title` | Title displayed on the dashboard | `Green Ecolution Dashboard` |
 
-## Server Settings
+## Server
 
-| Variable             | Description                              | Example Value           |
-| -------------------- | ---------------------------------------- | ----------------------- |
-| `server.port`        | Port on which the backend runs           | `3000`                  |
-| `server.development` | Enables development mode (true or false) | `false`                 |
-| `server.app_url`     | Base URL of the application              | `http://localhost:3030` |
-| `server.logs.level`  | Logging level (`info`, `debug`, etc.)    | `info`                  |
-| `server.logs.format` | Log format (`console`, `text` or `json)` | `console`               |
+| Key                        | Description                              | Example                     |
+| -------------------------- | ---------------------------------------- | --------------------------- |
+| `server.port`              | Port the backend listens on              | `3000`                      |
+| `server.development`       | Enables dev-only behavior                | `false`                     |
+| `server.app_url`           | Public base URL of the app               | `http://localhost:3030`     |
+| `server.logs.level`        | `debug` / `info` / `warn` / `error`      | `info`                      |
+| `server.logs.format`       | `console` / `text` / `json`              | `text`                      |
 
-## Database Settings
+### Database
 
-| Variable                   | Description                          | Example Value           |
-| -------------------------- | ------------------------------------ | ----------------------- |
-| `server.database.host`     | Database host                        | `localhost`             |
-| `server.database.port`     | Database port                        | `5432`                  |
-| `server.database.username` | Username for the database connection | `postgres`              |
-| `server.database.password` | Password for the database connection | `super_secret_password` |
-| `server.database.name`     | Name of the database                 | `green_ecolution_db`    |
+| Key                         | Description                          | Example                  |
+| --------------------------- | ------------------------------------ | ------------------------ |
+| `server.database.host`      | Database host                        | `localhost`              |
+| `server.database.port`      | Database port                        | `5432`                   |
+| `server.database.username`  | Username                             | `postgres`               |
+| `server.database.password`  | Password                             | `super_secret_password`  |
+| `server.database.name`      | Database name                        | `green_ecolution_db`     |
 
-## Authentication (OIDC)
+## Authentication (OIDC / Keycloak)
 
-| Variable                                    | Description                          | Example Value                                                                              |
-| ------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `auth.oidc_provider.enable`                 | Enables OIDC authentication          | `true                                                                                      |
-| `auth.oidc_provider.base_url`               | Base URL of the OIDC provider        | `https://auth.green-ecolution.de`                                                          |
-| `auth.oidc_provider.domain_name`            | OIDC domain name                     | `green-ecolution-dev`                                                                      |
-| `auth.oidc_provider.auth_url`               | URL for user authentication          | `https://auth.green-ecolution.de/realms/green-ecolution-dev/protocol/openid-connect/auth`  |
-| `auth.oidc_provider.token_url`              | URL for token retrieval              | `https://auth.green-ecolution.de/realms/green-ecolution-dev/protocol/openid-connect/token` |
-| `auth.oidc_provider.public_key.static`      | Static public key for authentication | `secret_secret_secret`                                                                     |
-| `auth.oidc_provider.frontend.client_id`     | Client ID for the frontend           | `green-ecolution-frontend`                                                                 |
-| `auth.oidc_provider.frontend.client_secret` | Client secret for the frontend       | `secret_secret_secret`                                                                     |
-| `auth.oidc_provider.backend.client_id`      | Client ID for the backend            | `green-ecolution-backend`                                                                  |
-| `auth.oidc_provider.backend.client_secret`  | Client secret for the backend        | `secret_secret_secret`                                                                     |
+| Key                                           | Description                          | Example                                                                              |
+| --------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `auth.oidc_provider.enable`                   | Enable OIDC auth                     | `true`                                                                               |
+| `auth.oidc_provider.base_url`                 | OIDC base URL                        | `https://auth.green-ecolution.de`                                                    |
+| `auth.oidc_provider.domain_name`              | Realm name                           | `green-ecolution-dev`                                                                |
+| `auth.oidc_provider.auth_url`                 | Authorization endpoint               | `.../realms/green-ecolution-dev/protocol/openid-connect/auth`                        |
+| `auth.oidc_provider.token_url`                | Token endpoint                       | `.../realms/green-ecolution-dev/protocol/openid-connect/token`                       |
+| `auth.oidc_provider.public_key.static`        | Static JWT signing key               | *(secret)*                                                                           |
+| `auth.oidc_provider.frontend.client_id`       | Frontend client ID                   | `green-ecolution-frontend`                                                           |
+| `auth.oidc_provider.frontend.client_secret`   | Frontend client secret               | *(secret)*                                                                           |
+| `auth.oidc_provider.backend.client_id`        | Backend client ID                    | `green-ecolution-backend`                                                            |
+| `auth.oidc_provider.backend.client_secret`    | Backend client secret                | *(secret)*                                                                           |
 
-## Routing Settings
+See [[OIDC Provider]] for the full OIDC integration (realm setup, roles, custom attributes).
 
-| Variable                                   | Description                                | Example Value                             |
-| ------------------------------------------ | ------------------------------------------ | ----------------------------------------- |
-| `routing.enable`                           | Enables routing functionality              | `true                                     |
-| `routing.start_point`                      | Starting coordinates for route calculation | `[9.434764259345679, 54.768731253913806]` |
-| `routing.end_point`                        | Ending coordinates for route calculation   | `[9.434764259345679, 54.768731253913806]` |
-| `routing.watering_point`                   | Watering point coordinates                 | `[9.434764259345679, 54.768731253913806]` |
-| `routing.valhalla.host`                    | Valhalla routing service URL               | `http://localhost:8002`                   |
-| `routing.valhalla.optimization.vroom.host` | Vroom optimization service URL             | `http://localhost:2525`                   |
-| `routing.ors.host`                         | OpenRouteService URL                       | `http://localhost:8080/ors`               |
-| `routing.ors.optimization.vroom.host`      | Vroom optimization service URL             | `http://localhost:2525`                   |
+## Routing
 
-## S3 Storage Settings
+| Key                                        | Description                                | Example                                    |
+| ------------------------------------------ | ------------------------------------------ | ------------------------------------------ |
+| `routing.enable`                           | Enable route planning                      | `true`                                     |
+| `routing.start_point`                      | `[lon, lat]` — vehicle depot start         | `[9.434764259345679, 54.768731253913806]`  |
+| `routing.end_point`                        | `[lon, lat]` — vehicle depot end           | `[9.434764259345679, 54.768731253913806]`  |
+| `routing.watering_point`                   | `[lon, lat]` — refill location             | `[9.434764259345679, 54.768731253913806]`  |
+| `routing.valhalla.host`                    | Valhalla base URL                          | `http://localhost:8002`                    |
+| `routing.valhalla.optimization.vroom.host` | Vroom endpoint paired with Valhalla        | `http://localhost:2525`                    |
+| `routing.ors.host`                         | OpenRouteService base URL                  | `http://localhost:8080/ors`                |
+| `routing.ors.optimization.vroom.host`      | Vroom endpoint paired with ORS             | `http://localhost:2525`                    |
 
-| Variable                       | Description                      | Example Value           |
-| ------------------------------ | -------------------------------- | ----------------------- |
-| `s3.enable`                    | Enables S3 storage               | `true`                  |
-| `s3.endpoint`                  | S3 storage endpoint              | `s3.green-ecolution.de` |
-| `s3.region`                    | S3 region                        | `us-east-1`             |
-| `s3.use_ssl`                   | Enables SSL for S3 connection    | `true`                  |
-| `s3.route-gpx.bucket`          | S3 bucket for route GPX files    | `routes-gpx`            |
-| `s3.route-gpx.accessKey`       | Access key for the bucket        | `routes-gpx`            |
-| `s3.route-gpx.secretAccessKey` | Secret access key for the bucket | `secret_secret_secret`  |
+## S3 / MinIO
 
-## Map Settings
+| Key                               | Description                       | Example                      |
+| --------------------------------- | --------------------------------- | ---------------------------- |
+| `s3.enable`                       | Enable S3 integration             | `true`                       |
+| `s3.endpoint`                     | Endpoint                          | `s3.green-ecolution.de`      |
+| `s3.region`                       | Region                            | `us-east-1`                  |
+| `s3.use_ssl`                      | Use HTTPS                         | `true`                       |
+| `s3.route-gpx.bucket`             | Bucket for generated GPX files    | `routes-gpx`                 |
+| `s3.route-gpx.accessKey`          | Access key                        | `routes-gpx`                 |
+| `s3.route-gpx.secretAccessKey`    | Secret                            | *(secret)*                   |
 
-| Variable     | Description                  | Example Value                             |
+## Map
+
+| Key          | Description                  | Example                                   |
 | ------------ | ---------------------------- | ----------------------------------------- |
-| `map.center` | Map center coordinates       | `[54.792277136221905, 9.43580607453268]`  |
-| `map.bbox`   | Map bounding box coordinates | `[54.751799,9.357298,54.837072,9.506812]` |
+| `map.center` | `[lat, lon]` map center      | `[54.792277136221905, 9.43580607453268]`  |
+| `map.bbox`   | `[south, west, north, east]` | `[54.714822, 9.285796, 54.860127, 9.583800]` |
 
-## MQTT Settings
+## MQTT (TTN)
 
-| Variable         | Description                      | Example Value                         |
+| Key              | Description                      | Example                               |
 | ---------------- | -------------------------------- | ------------------------------------- |
-| `mqtt.enable`    | Enables MQTT functionality       | `true`                                |
+| `mqtt.enable`    | Enable MQTT ingestion            | `true`                                |
 | `mqtt.broker`    | MQTT broker URL                  | `eu1.cloud.thethings.industries:1883` |
-| `mqtt.client_id` | Client ID for MQTT               | `tree-sensor`                         |
-| `mqtt.username`  | Username for MQTT authentication | `sgr-students@zde`                    |
-| `mqtt.password`  | Password for MQTT authentication | `secret_secret_secret`                |
-| `mqtt.topic`     | MQTT topic to subscribe to       | `v3/sgr-students@zde/devices/+/up`    |
+| `mqtt.client_id` | Client ID                        | `tree-sensor`                         |
+| `mqtt.username`  | Broker username                  | `sgr-students@zde`                    |
+| `mqtt.password`  | Broker password                  | *(secret)*                            |
+| `mqtt.topic`     | Subscribed topic                 | `v3/sgr-students@zde/devices/+/up`    |

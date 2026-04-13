@@ -1,36 +1,40 @@
-Green Ecolution uses **Kubernetes** as its orchestration system to manage and scale its application deployments. Kubernetes is an open-source container orchestration platform that automates the deployment, scaling, and management of containerized applications.
+Green Ecolution runs on **Kubernetes**, the open-source container orchestration platform. Kubernetes automates deployment, scaling, and lifecycle management of the backend, frontend, and migration jobs.
 
 <img src="https://github.com/user-attachments/assets/f92216e7-33dc-4c0d-8875-f8f443ca23a9">
 
-## Architecture
-The Green Ecolution project follows a structured deployment pipeline that spans multiple environments:
-- **Develop**
-- **Stage**
-- **Production**
+## Environments
 
-Each environment has its own namespace within the Kubernetes cluster, ensuring isolated deployments and controlled updates.
+Each environment lives in its own namespace:
 
-## Application Structure
-The Green Ecolution application consists of two main components:
-- **Frontend**: The user-facing application
-- **Backend**: The core logic and API services
+- **dev** — active development builds
+- **stage** — pre-production, deployed from release PRs
+- **prod** — production deployment, deployed from `vX.Y.Z` tags
+- **demo** — public demo at [demo.green-ecolution.de](https://demo.green-ecolution.de), redeployed with every release
 
-These components are deployed as separate **Pods** within the cluster and are exposed through **Services (SVC)** for communication.
+## Application components
 
-## Deployment Workflow
-1. **Source Code Management**: The frontend and backend are maintained in separate repositories (**frontend-repo** and **backend-repo**) on GitHub.
-2. **Continuous Integration & Deployment (CI/CD)**:
-   - **GitHub Actions** automates the process of building Docker images from the repositories.
-   - The built images are pushed to the container registry.
-3. **Kubernetes Deployment via ArgoCD**:
-   - The deployment configurations are managed using **Kustomize**.
-   - **ArgoCD** automatically syncs changes from the repository to the Kubernetes cluster.
-4. **Infrastructure Components**:
-   - **Keycloak** is used for authentication and authorization.
-   - **PostgreSQL** serves as the database backend.
+- **Frontend** — Nginx image serving the compiled React app.
+- **Backend** — Go binary (Fiber HTTP + MQTT subscriber). The backend image also embeds the compiled frontend, but the Helm/Kustomize setup deploys them as separate pods so they can scale independently.
+- **Migrations** — dedicated `migrations-postgres` image; runs as an init container in the backend deployment to apply goose migrations before the backend starts.
 
-## Deployment Automation
-With ArgoCD in place, every change in the repositories triggers an automated deployment process, ensuring a seamless and controlled release pipeline.
+All components expose Services; ingress/routing is handled per-environment via the ingress overlay (see [[Kustomize]]).
 
-This setup allows us to efficiently manage deployments, scale applications dynamically, and ensure high availability within the Kubernetes cluster.
+## Deployment workflow
 
+1. **Source of truth** — monorepo [`green-ecolution/green-ecolution`](https://github.com/green-ecolution/green-ecolution). Backend, frontend, migrations, and Kustomize overlays live there together.
+2. **CI builds images** — `build-and-push.yaml` pushes `backend`, `frontend`, and `migrations-postgres` images to `ghcr.io/green-ecolution/green-ecolution/...` on every release PR (stage tags) and every `v*` tag (prod tags).
+3. **Kustomize overlays** — the same workflow runs `kustomize edit set image` against `deploy/kustomize/<env>/kustomization.yaml` and commits the change.
+4. **ArgoCD** watches the Kustomize overlays and syncs each environment automatically. Stage tracks the release-PR branch; prod and demo track `main`.
+
+## Supporting infrastructure
+
+- **Keycloak** — identity & access management (OIDC provider). See [[backend/OIDC-Provider|backend/OIDC-Provider]].
+- **PostgreSQL + PostGIS** — primary database.
+- **MinIO / S3** — object storage for generated GPX route files.
+- **Valhalla + VROOM** — routing and vehicle-routing optimization (can also be reached externally).
+
+## Related pages
+
+- [[Kustomize]] — overlay structure and per-environment patches.
+- [[How-to-release]] — release flow end to end.
+- [[CI-CD]] — pipeline overview.

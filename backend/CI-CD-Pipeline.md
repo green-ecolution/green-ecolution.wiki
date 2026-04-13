@@ -1,95 +1,53 @@
 # CI/CD & GitHub Actions
 
-**CI/CD (Continuous Integration & Continuous Deployment/Delivery)** is a software development approach that uses automation to quickly and reliably deliver code changes to production.
+Green Ecolution is a single monorepo at [`green-ecolution/green-ecolution`](https://github.com/green-ecolution/green-ecolution) — backend, frontend, migrations, and Kustomize overlays are built and released together. This page describes the workflows that touch the backend.
 
-* **Continuous Integration (CI)** ensures that code changes are automatically tested and integrated as soon as they are pushed to the repository.
-* **Continuous Deployment/Delivery (CD)** automates the release of tested code to testing or production environments.
+All workflow files live in `.github/workflows/`.
 
-**GitHub Actions** is an automation platform within GitHub that enables CI/CD workflows. It allows developers to manage build, test, and deployment processes directly in their repositories.
+## Build & release pipeline
 
-In this section provides an overview of specific GitHub Actions workflows that are used in this project. Below you will find details on the specific workflows:
+### `release-please.yaml`
 
-## Used Workflows
+- **Trigger:** push to `main`, `workflow_dispatch`.
+- **What it does:** Runs [`googleapis/release-please-action@v4`](https://github.com/googleapis/release-please-action) with `release-please-config.json` + `.release-please-manifest.json`. On new conventional commits it opens (or updates) a release PR titled `chore: release v<version>`, writing the new `CHANGELOG.md` and bumping `frontend/package.json`, `frontend/app/package.json`, `CITATION.cff`, and `flake.nix`.
 
-### `build-and-push-develop.yaml`
+### `build-and-push.yaml`
 
-- Use: Automates the build, deployment, and API documentation process for the `develop` branch
-- Trigger: Activated with every push to the `develop` branch.
-- Tasks:
-  - Updates the test coverage badge
-  - Builds the project
-  - Builds and pushes the Docker image to GitHub Container Registry (GHCR)
-  - Notifies the management repository to update submodules
-  - Checks if the API documentation is up-to-date and uploads if necessary
-  - Creates a pull request in the frontend repository if API docs need to be updated
+- **Trigger:**
+  - Pull requests against `main` that carry the `autorelease: pending` label (release-please PRs) → **stage** build.
+  - `v*` tag push → **prod** build.
+  - Manual `workflow_dispatch` with `environment = stage | prod`.
+- **Jobs:** `build-migrations`, `build-backend`, `build-frontend` (in parallel), then `update-kustomize`.
+- **Images pushed:**
+  - `ghcr.io/green-ecolution/green-ecolution/backend:<tag>` (built from `backend/Dockerfile`, build args: `APP_VERSION`, `APP_GIT_COMMIT`, `APP_GIT_BRANCH`, `APP_GIT_REPOSITORY`, `APP_BUILD_TIME`).
+  - `ghcr.io/green-ecolution/green-ecolution/frontend:<tag>`.
+  - `ghcr.io/green-ecolution/green-ecolution/migrations-postgres:<tag>` (from `.docker/migrations/Dockerfile.postgres`).
+- **Kustomize update:** `update-kustomize` uses `kustomize edit set image` to bump the image tags in `deploy/kustomize/{stage|prod}/kustomization.yaml` — for releases it also updates `deploy/kustomize/demo/`. ArgoCD picks the change up and rolls the environment.
 
-### `build-and-push-production.yaml`
+## Pull-request gates
 
-- Use: Automates the build and push process for production releases
-- Trigger: Activated when a pull request from a `release` or `hotfix` branch is merged into main
-- Tasks:
-  - Extracts the version from the branch name
-  - Creates a GitHub release
-  - Merges main into develop
-  - Builds and pushes the Docker image to GitHub Container Registry (GHCR)
-  - Notifies the management repository to update submodules
+### `backend-pr.yaml`
 
-### `build-and-push-stage.yaml`
+- **Trigger:** PRs that touch `backend/**` (via `dorny/paths-filter`).
+- **Tasks:**
+  - Checks out the repo, sets up Go (`backend/go.mod` pin).
+  - Runs `go test ./...` in the `backend/` directory.
+  - Runs `golangci-lint` via `go tool golangci-lint run`.
+  - Verifies code generation is up to date (`make generate`, no diff).
 
-- Use: Automates the build and push process for the staging environment
-- Trigger: Activated on push to `release` or `hotfix` branches, or manually via workflow dispatch.
-- Tasks:
-  - Extracts the version from the branch name
-  - Builds and pushes the Docker image to GitHub Container Registry (GHCR)
-  - Notifies the management repository to update submodules
+### `frontend-pr.yaml`
 
-### `build-and-test-on-pr.yaml`
+Same shape as the backend version, scoped to `frontend/**`. Runs `pnpm install`, `pnpm lint`, `pnpm test`, `pnpm build`.
 
-- Use: Ensures that pull requests (PRs) are built and tested before they are merged
-- Trigger: Activated when a new pull request is created against the `develop` branch
-- Tasks:
-  - Builds the state of the PR
-  - Executes all defined tests to ensure the integrity of the code
-  - Tests the `pkg/client` module
+### `coverage.yaml`
 
-### `generate-client-pkg.yaml`
+Updates the coverage badge (`.badges/main/coverage.svg` on the `badges` branch) after PRs or scheduled runs.
 
--  Use: Automates the process of generating and committing updates to the Green Ecolution client package when changes are pushed to the `develop` branch
-- Trigger: Activated when changes are pushed to the `develop` branch.
-- Tasks:
-  - Generates the client package using a `make` command.
-  - Commits and pushes any updates to the `pkg/client` directory.
-  - Initializes Git configuration for the commit
+## Nightly & housekeeping
 
-### `linter-on-pr.yaml`
-- Use: Runs linting checks on the codebase to enforce code quality standards for both the `develop` and `main` branches
-- Trigger: Activated on push to `develop` and `main` branches, as well as on pull requests targeting these branches
-- Tasks:
-  - Installs necessary dependencies
-  - Sets up the Go environment
-  - Generates necessary files or code using the `make generate` command
-  - Runs the `golangci-lint` tool to perform static analysis and identify issues in the Go codebase.
+- `nightly.yaml` — nightly rebuild for fresh dev images.
+- `dependabot-auto-merge.yml` — auto-merges green Dependabot PRs.
+- `draft-new-release.yaml`, `release-issue.yaml`, `project-sync.yaml`, `sprint-end.yaml`, `pr-issue-link.yaml`, `checklist-check.yaml`, `add-to-project.yaml` — team automation for Discord/Jira/GitHub Projects.
 
-### `notify-on-new-issue.yaml`
-
-- Use: Sends notifications in Discord when a new issue is created
-- Trigger: Activated when a new issue is created.
-- Tasks:
-  - Sends a notification in Discord to a channel to inform about the new issue
-
-### `notify-on-reviewer-needed.yaml`
-
-- Use: Sends notifications in Discord when a pull request requires a reviewer. Is triggered when the `need-reviewer` tag is set in the PR.
-- Trigger: Activated when a pull request is created and the `need-reviewer` tag is set.
-- Tasks:
-  - Sends a notification in Discord to a channel to inform about the review
-
-### `test-migrations-on-pr.yaml`
-- Use: Verifies the integrity of [PostgreSQL](https://www.postgresql.org/) migrations and seed data to ensure the database schema is correctly modified and seeded
-- Trigger: Activated on pull requests targeting the `develop` branch
-- Tasks:
-  - Spins up a PostgreSQL service with the necessary environment variables
-  - Sets up dependencies and installs [Goose](https://github.com/pressly/goose) (a database migration tool)
-  - Tests PostgreSQL migrations in multiple stages (up, down, reset)
-  - Tests the application of seed data in the database to ensure proper initialization and validation
-  - Verifies that seed data can also be correctly rolled back
+> [!NOTE]
+> The previous split-repo workflows (`build-and-push-develop`, `build-and-push-stage`, `build-and-push-production`, `generate-client-pkg`, `linter-on-pr`, `test-migrations-on-pr`) no longer exist. Their responsibilities were merged into `build-and-push.yaml` and the per-scope PR workflows when the codebases were consolidated into the monorepo.

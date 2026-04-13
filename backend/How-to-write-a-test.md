@@ -53,7 +53,7 @@ This section provides general rules and best practices for writing tests in this
 Once you know what to test and have the environment ready, this section shows you an example for every layer.
 
 ### Storage Layer
-[The test below](https://github.com/green-ecolution/green-ecolution-backend/blob/4a70e4d7b26984d751d75008ded08571ce70b606/internal/storage/postgres/treecluster/create_test.go#L15) ensures that a TreeCluster entity is successfully created with the name "test". It verifies that no errors occur during creation, the resulting object is not nil, and its fields are correctly initialized. Key assertions include checking the name, generated ID, timestamps (CreatedAt, UpdatedAt), and default values for other fields such as address, description, moisture level, coordinates, watering status, soil condition, and archive status.
+[The test below](https://github.com/green-ecolution/green-ecolution/blob/main/backend/internal/storage/postgres/treecluster/create_test.go#L15) ensures that a TreeCluster entity is successfully created with the name "test". It verifies that no errors occur during creation, the resulting object is not nil, and its fields are correctly initialized. Key assertions include checking the name, generated ID, timestamps (CreatedAt, UpdatedAt), and default values for other fields such as address, description, moisture level, coordinates, watering status, soil condition, and archive status.
 
 ```go
 t.Run("should create tree cluster with name", func(t *testing.T) {
@@ -91,7 +91,7 @@ t.Run("should create tree cluster with name", func(t *testing.T) {
 ```
 
 ### Service Layer
-[This test](https://github.com/green-ecolution/green-ecolution-backend/blob/4a70e4d7b26984d751d75008ded08571ce70b606/internal/service/domain/evaluation/evaluation_test.go#L72) checks what happens when there's a problem getting the number of tree clusters. It sets up fake (mock) data sources and makes the cluster repository return an error on purpose. Then it runs the GetEvaluation function and makes sure:
+[This test](https://github.com/green-ecolution/green-ecolution/blob/main/backend/internal/service/domain/evaluation/evaluation_test.go#L72) checks what happens when there's a problem getting the number of tree clusters. It sets up fake (mock) data sources and makes the cluster repository return an error on purpose. Then it runs the GetEvaluation function and makes sure:
 
 * An error is returned.
 * All numbers in the result (like sensor count, tree count, etc.) are zero.
@@ -125,7 +125,7 @@ t.Run("should return error when getting cluster count fails", func(t *testing.T)
 ```
 
 ### Server Layer
-[This test](https://github.com/green-ecolution/green-ecolution-backend/blob/4a70e4d7b26984d751d75008ded08571ce70b606/internal/server/http/middleware_test.go#L17) checks that the health check endpoint works correctly. It sets up a simple app with a health check route, sends a GET request to /health, and makes sure:
+[This test](https://github.com/green-ecolution/green-ecolution/blob/main/backend/internal/server/http/middleware_test.go#L17) checks that the health check endpoint works correctly. It sets up a simple app with a health check route, sends a GET request to /health, and makes sure:
 
 * There’s no error in the request.
 * The response status code is 200 OK.

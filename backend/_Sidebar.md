@@ -5,6 +5,7 @@
 
 ## Architecture
 1. [[General architecture]]
+1. [[Structure]]
 1. [[Repositories]]
 1. [[Event Handling & Messaging]]
 1. [[Scheduler]]

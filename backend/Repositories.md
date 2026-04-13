@@ -25,7 +25,7 @@ The **repository layer** in our system serves as a bridge between the **business
 └── main.go
 ```
 
-For more details on specific repository implementations, refer to the [Go Documentation - Internal Storage](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/storage).
+For more details on specific repository implementations, refer to the [Go Documentation - Internal Storage](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/storage).
 
 ## Database Repositories
 
@@ -46,9 +46,9 @@ We use **external routing services** to do this. These services are made to solv
 
 Our system uses three external services to plan good routes for watering trucks:
 
-- **[OpenRouteService (ORS):](https://github.com/green-ecolution/green-ecolution-backend/wiki/Vroom)** Finds safe roads for trucks and avoids places like low bridges or blocked streets.
-- **[Valhalla:](https://github.com/green-ecolution/green-ecolution-backend/wiki/Valhalla)** Changes the route if there is traffic or a road is closed. It also checks how far a truck can go in a set time.
-- **[VROOM:](https://github.com/green-ecolution/green-ecolution-backend/wiki/Open-Routes-Service)** Makes sure all trucks take the best route to water all trees. It gives each truck the closest task.
+- **[OpenRouteService (ORS):](https://github.com/green-ecolution/green-ecolution/wiki/backend/Vroom)** Finds safe roads for trucks and avoids places like low bridges or blocked streets.
+- **[Valhalla:](https://github.com/green-ecolution/green-ecolution/wiki/backend/Valhalla)** Changes the route if there is traffic or a road is closed. It also checks how far a truck can go in a set time.
+- **[VROOM:](https://github.com/green-ecolution/green-ecolution/wiki/backend/Open-Routes-Service)** Makes sure all trucks take the best route to water all trees. It gives each truck the closest task.
 
 By using these services together, Green Ecolution waters trees on time, using the best routes, and saves time and fuel.
 
@@ -69,4 +69,4 @@ The **S3 repository** is responsible for managing object storage operations usin
 
 One example is the storage of route files (GPX files) used for planning the routes of watering vehicles. These files are saved in S3 and can be accessed when needed, for example through a URL.
 
-More details about how we use S3, including how we handle GPX files and create access links, can be found in the [S3](https://github.com/green-ecolution/green-ecolution-backend/wiki/S3) chapter.
+More details about how we use S3, including how we handle GPX files and create access links, can be found in the [S3](https://github.com/green-ecolution/green-ecolution/wiki/backend/S3) chapter.

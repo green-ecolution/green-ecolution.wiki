@@ -1,63 +1,105 @@
-## Preparation
-Several dependencies are required for frontend development, such as Node.js. The following dependencies are needed:
+## Prerequisites
 
-- [Node.js](https://nodejs.org/en)
-- [Yarn](https://yarnpkg.com/)
-- [Docker](https://www.docker.com/) (required to create the backend client)
-- [fnm](https://github.com/Schniz/fnm) (optional)
+- [Node.js 24](https://nodejs.org/en) (the `.node-version` file is picked up by [fnm](https://github.com/Schniz/fnm), [nvm](https://github.com/nvm-sh/nvm), and Volta)
+- [pnpm 10](https://pnpm.io/) — easiest via `corepack enable`
+- [Docker](https://www.docker.com/) — required to run the backend and generate the backend client
 
-`fnm` is optional but recommended to ensure the same Node.js version is used. `fnm` is a Node.js version manager. The frontend repository contains a `.node-version` file, which `fnm` can interpret. To ensure the correct Node.js version is used, run the following command in the same directory as the mentioned file:
+`fnm use` inside `frontend/` will select the Node version defined by `.node-version`.
 
-```bash
-fnm use
-```
+> [!NOTE]
+> The frontend is part of the [monorepo](https://github.com/green-ecolution/green-ecolution). All frontend commands are run from the `frontend/` directory. See [[Workspaces]] for the workspace layout.
 
-Once all the necessary tools are installed, the project can be initialized. The repository consists of a workspace that contains multiple workspaces. For example, `backend-client` includes the client for the backend API, and `frontend` contains the frontend code. More details can be found in [Yarn workspaces chapter](https://github.com/green-ecolution/green-ecolution-frontend/wiki/Yarn-Workspaces).
-
-First, install the dependencies for the application using yarn:
+## Install
 
 ```bash
-yarn install
+cd frontend
+pnpm install
 ```
 
-## Generate Backend Client
-There are two ways to generate the API client: Either from a locally running backend or from the published developer backend instance.
+A `preinstall` guard rejects `yarn install` / `npm install`.
 
-### Generate Backend Client using local instance
-```bash
-yarn generate:local # Fetches api-docs.json from http://localhost:3000
-yarn rebuild
-```
+## Generate the backend client
 
-### Generate Backend Client using published instance
-```bash
-yarn generate # Fetches api-docs.json from https://app.dev.green-ecolution.de
-yarn rebuild
-```
+The `@green-ecolution/backend-client` package wraps the TypeScript client generated from the backend's OpenAPI spec. The raw `swagger.json` is committed to `frontend/packages/backend-client/`, so a basic `pnpm install && pnpm build` works without network access.
 
-### Explanation
-More details about the script can be found in the [Backend Client Documentation](https://github.com/green-ecolution/green-ecolution-frontend/wiki/Backend-Client#generating-the-backend-client).
-
-## Starting the Vite Server
-Now that all dependencies and the backend client are available, the development environment can be started using Vite. By default, Vite is accessible at `http://localhost:5173`. The exact address is displayed in the console when starting the server. To start, run the following command:
+Regenerate it when the backend API changes:
 
 ```bash
-yarn dev
+# From frontend/
+pnpm generate:local   # copy ../../backend/docs/swagger.json and regenerate
+pnpm generate         # fetch from https://app.stage.green-ecolution.de
+pnpm generate:stage   # alias of pnpm generate
 ```
 
-## Connecting to the Backend
-The frontend requires a connection to the backend to fetch data. There are different ways to connect to various backends by adjusting the API path. Within Vite, the proxy forwards requests to different servers. The path can be set using the environment variable `VITE_BACKEND_BASEURL`. If no value is set, option 1 is used by default.
+See [[Backend-Client]] for the full pipeline.
 
-1. Connection via `/api-local` Points to the locally running backend at `http://localhost:3000/api` (default)
-2. Connection via `/api-dev` Points to `https://app.dev.green-ecolution.de/api`
-3. Connection via `/api-stage` Points to`https://app.stage.green-ecolution.de/api`
-
-![green-ecolution-vite-proxy](https://github.com/user-attachments/assets/b9656ca1-2a67-44c7-b1a1-6c9a62795452)
-
-
-### Starting Vite in a Specific Mode
-To start Vite in a mode that connects to a specific backend, simply set the environment variable before starting the server. For example, to connect to the public dev environment:
+## Run the dev server
 
 ```bash
-VITE_BACKEND_BASEURL=/api-dev yarn dev
+cd frontend
+pnpm dev
 ```
+
+Vite listens on `http://localhost:5173` by default.
+
+### Connecting to a backend
+
+The dev server proxies API calls. `VITE_BACKEND_BASEURL` selects the target:
+
+| Value          | Proxies `/api-*` to                              | When to use                            |
+| -------------- | ------------------------------------------------ | -------------------------------------- |
+| `/api-local`   | `http://localhost:3000/api` (default)            | Backend started via `make run/live`    |
+| `/api-stage`   | `https://app.stage.green-ecolution.de/api`       | Work against the shared stage backend  |
+| `/api`         | `http://localhost:3030` (through Traefik)        | Used automatically by `make run/dev`   |
+
+Example:
+
+```bash
+VITE_BACKEND_BASEURL=/api-stage pnpm dev
+# or equivalently:
+pnpm dev:remote
+```
+
+### Full-stack dev via `make run/dev`
+
+The recommended setup starts infrastructure (Keycloak, Postgres, MinIO, Valhalla, Vroom) via Traefik alongside the backend and the Vite dev server:
+
+```bash
+# From the repo root
+make run/dev
+```
+
+With Porkbun DNS keys in `.env`, the app is reachable over HTTPS at `https://<your-ip>.green-ecolution.dev:3443`, which also allows PWA testing on mobile. Without the keys it falls back to `http://localhost:3000`. See the project `README.md` for details.
+
+## Testing
+
+```bash
+pnpm test          # Vitest (watch)
+pnpm test:run      # single run (CI)
+pnpm test:ui       # Vitest UI
+pnpm test:coverage # coverage report
+```
+
+Unit tests use [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/), and API calls are mocked with [MSW](https://mswjs.io/).
+
+## Storybook
+
+The `@green-ecolution/ui` package ships with Storybook:
+
+```bash
+pnpm storybook         # dev server on port 6006
+pnpm build-storybook   # static build
+```
+
+See [[UI-Package]].
+
+## PWA / Service Worker
+
+The service worker is **disabled in `vite dev`** (`devOptions.enabled: false` in `vite.config.ts`) to avoid conflicts with HMR. Test PWA behavior against the production bundle:
+
+```bash
+pnpm --filter frontend build
+pnpm --filter frontend preview
+```
+
+More details: [[PWA]].

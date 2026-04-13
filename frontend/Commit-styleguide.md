@@ -1,2 +1,1 @@
-For consistency across the project, we use a unified commit style for both frontend and backend development.
-You can find the full Commit Style Guide [here in the backend section](https://github.com/green-ecolution/green-ecolution-backend/wiki/Commit-Styleguide).
+For consistency across the project, we use a unified commit style for both frontend and backend. See the full style guide at [[Commit Styleguide|backend/Commit-Styleguide]].

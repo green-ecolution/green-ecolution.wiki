@@ -1,29 +1,25 @@
 ## 🏠 Home
+- [[Home]]
 
-1. [[Home|Purpose of the project]]
-
----
-
-## ☸️ Kubernetes
-
-1. [[Kubernetes]]
-1. [[Kustomize]]
-
----
+## ☸️ Operations
+- [[Kubernetes]]
+- [[Kustomize]]
+- [[CI-CD]]
+- [[How-to-release]]
 
 ## 🧩 Backend
-
-1. [[Backend Overview|backend/Home]]
-1. [[API Documentation|backend/API]]
-1. [[Setup Guide|backend/Setup]]
-1. [[Migrations|backend/Migrations]]
-
----
+- [[Overview|backend/Home]]
+- [[Tech Stack|backend/Tech-Stack]]
+- [[Local Development|backend/Local-Development]]
+- [[Configuration|backend/Configuration]]
+- [[Structure|backend/Structure]]
+- [[Plugin System|backend/Plugin-System]]
+- [[Migrations|backend/Migrations]]
 
 ## 💻 Frontend
-
-1. [[Frontend Overview|frontend/Home]]
-1. [[Local Development|frontend/Local-Development]]
-1. [[Architecture|frontend/Architecture]]
-1. [[Deployment|frontend/Deployment]]
-
+- [[Overview|frontend/Home]]
+- [[Tech Stack|frontend/Tech-Stack]]
+- [[Local Development|frontend/Local-Development]]
+- [[Workspaces|frontend/Workspaces]]
+- [[UI Package|frontend/UI-Package]]
+- [[PWA|frontend/PWA]]

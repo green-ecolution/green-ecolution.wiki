@@ -1,67 +1,58 @@
-On this page you will find an overview and description of the dependencies used in the frontend. These libraries offer different functions that are essential for the development of a web application. The main functions and purposes of each library are explained below.
+Overview of the most important runtime libraries used in `frontend/app/`. This is not an exhaustive `package.json` dump — it's the "why this library" reference for contributors.
 
-## Tanstack Query
-Tanstack Query is a powerful and flexible library for handling server-side state and asynchronous requests in JavaScript or TypeScript-based applications. By managing caching, synchronisation and status updates, Tanstack Query enables the seamless integration of data into your application while optimising performance through efficient loading and updating.
+## Data layer
 
-### Purpose of use
-Facilitates the execution of HTTP requests, including fetching, caching and synchronisation of server-side data to ensure a smooth user experience.
+### TanStack Query
 
-### References
-- [Tanstack Query Documentation](https://tanstack.com/query/latest/docs/framework/react/overview)
+[TanStack Query](https://tanstack.com/query/latest) handles server state: request caching, background refetching, deduplication, and optimistic updates. All API calls from `src/api/` go through Query hooks. The devtools package is loaded in development.
 
-## Tanstack Router
-Tanstack Router is a modern, powerful router for React applications. This router supports both static and dynamic routing and offers functions such as lazy loading, nested routing and automatic route matching based on the path and parameters in the URL.
+### TanStack Router
 
-### Purpose of use
-Used for navigation and routing in order to display different views of the application depending on the URL.
+[TanStack Router](https://tanstack.com/router/latest) owns navigation. Routes are **file-based** under `frontend/app/src/routes/` and transformed into the route tree by the `@tanstack/router-plugin/vite` Vite plugin. Nested layouts, loaders and search-param validation are defined per route file.
 
-### References
-- [Tanstack Router Documentation](https://tanstack.com/router/latest/docs/framework/react/overview)
+### Zustand
 
-## Zustand
-Zustand is a minimalistic yet powerful state management library for React. It is characterised by a simple API and a flexible approach to storing and updating application state. Zustand uses React Hooks to easily share and manage global state across components.
+[Zustand](https://zustand.pmnd.rs/) is used for small pieces of client-only global state (UI preferences, draft form state, selected map features). Server state stays in TanStack Query.
 
-### Purpose of use
-Used to save, update and access the global application state to enable consistent and efficient state management.
+### Zod
 
-### References
-- [Zustand Website](https://zustand-demo.pmnd.rs/)
+[Zod](https://zod.dev/) is the single source of truth for request/form schemas. Types are **inferred** from schemas, so a schema change propagates through the app automatically.
 
-## Zod
-Zod is a TypeScript-first library for schema declaration and validation. It helps eliminate redundant type definitions by allowing you to define a validator once, from which Zod automatically infers the corresponding TypeScript type.
+### React Hook Form
 
-### Purpose of use
-Used for schema declaration and form validation
+[React Hook Form](https://react-hook-form.com/) manages form state with minimal re-renders. It integrates with Zod via `@hookform/resolvers`.
 
-### References
-- [Zod Documentation](https://zod.dev/)
+## Map & charts
 
-## React Hook Form
-React Hook Form is a lightweight library for managing form state and validation in React. It optimizes performance by minimizing re-renders and provides easy integration with existing UI libraries.
+### Leaflet / React Leaflet
 
-### Purpose of use
-Used for form handling by providing efficient state management and validation.
+Trees, tree clusters and routes are rendered on an interactive Leaflet map via [React Leaflet](https://react-leaflet.js.org/). Leaflet handles tile layers, markers, polylines and GeoJSON overlays.
 
-### References
-- [React Hook Form Documentation](https://react-hook-form.com/docs)
+### Recharts
 
-## Leaflet
-Leaflet is a leading open source JavaScript library for creating mobile, interactive maps. With a simple API and a wide range of functions, Leaflet enables the integration of detailed maps and location data into web applications. It supports features such as zoom, markers, popups and GeoJSON data. To use Leaflet in our system, we utilize React Leaflet, which provides seamless integration with React components.
+[Recharts](https://recharts.org/) powers the dashboard charts (sensor trends, watering-plan analytics).
 
-### Purpose of use
-Used to integrate an interactive map for visualizing location data. In this case, the map displays trees and tree clusters, allowing users to interact with the data. 
+## UI & styling
 
-### References
-- [Official Leaflet Website](https://leafletjs.com/)
-- [React Leaflet](https://react-leaflet.js.org/)
+The reusable UI primitives live in the sibling workspace `@green-ecolution/ui` (Radix UI + Tailwind v4). See [[UI-Package]]. Icon set is [`lucide-react`](https://lucide.dev/).
 
-## Other dependencies
-This section lists additional dependencies that are used in the project but do not significantly impact the application's architecture. Their primary purpose is to simplify development tasks.
+## Offline / PWA
 
-- [@splidejs/react-splide](https://splidejs.com/integration/react-splide/) for Slider
-- [date-fns](https://date-fns.org/) for handling and displaying dates
-- [immer](https://immerjs.github.io/immer/) for working with immutable states
-- [lottie-react](https://lottiereact.com/) for using svg animations
-- [lucide-react](https://lucide.dev/guide/packages/lucide-react) for using general icons
-- [react-json-view](https://www.npmjs.com/package/react-json-view) for debugging purposes
-- [recharts](https://recharts.org/en-US) for displaying data in graphs
+- [`vite-plugin-pwa`](https://vite-pwa-org.netlify.app/) — generates the Workbox service worker at build time
+- [`workbox-window`](https://developer.chrome.com/docs/workbox/modules/workbox-window) — runtime glue between the app and the service worker (update prompts)
+
+See [[PWA]].
+
+## Testing
+
+- [Vitest](https://vitest.dev/) — test runner (unit + integration)
+- [Testing Library](https://testing-library.com/) — React component assertions
+- [MSW](https://mswjs.io/) — mock HTTP layer for tests that exercise the data hooks
+
+## Miscellaneous utilities
+
+- [`date-fns`](https://date-fns.org/) — date parsing/formatting (locale-aware)
+- [`immer`](https://immerjs.github.io/immer/) — immutable updates inside Zustand stores
+- [`lottie-react`](https://lottiereact.com/) — animated illustrations
+- [`@splidejs/react-splide`](https://splidejs.com/integration/react-splide/) — image/content slider
+- [`utility-types`](https://github.com/piotrwitek/utility-types) — extra TypeScript helpers

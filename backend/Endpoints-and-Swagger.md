@@ -27,7 +27,7 @@ To keep this documentation focused, we won’t go into detail here. For a comple
 
 [Swaggo: Declarative Comments Format](https://github.com/swaggo/swag#declarative-comments-format)
 
-If needed, examples of annotation usage can be found in the codebase (e.g., [GetAppInfo() route](https://github.com/green-ecolution/green-ecolution-backend/blob/develop/internal/server/http/handler/v1/info/handler.go)).
+If needed, examples of annotation usage can be found in the codebase (e.g., [GetAppInfo() route](https://github.com/green-ecolution/green-ecolution/blob/main/backend/internal/server/http/handler/v1/info/handler.go)).
 
 ## Swagger Authentication with Keycloak
 Our system secures API access using **Keycloak**, an identity and access management solution. When accessing protected API endpoints in Swagger, users must first authenticate via **OAuth2 (accessCode flow)**.

@@ -1,48 +1,57 @@
-## Declarative Kubernetes Configuration Management
-Kustomize is a standalone tool (now integrated into kubectl) that simplifies Kubernetes configuration management using overlays and patches instead of templating. It follows the declarative approach, allowing you to customize YAML manifests for different environments (dev, staging, prod).
+## Declarative Kubernetes configuration management
+
+Kustomize is a standalone tool (also integrated into `kubectl`) that manages Kubernetes manifests through overlays and strategic merge patches instead of templating. Green Ecolution uses it to keep one shared base and small environment-specific overlays.
 
 ### Key features
-- ✅ No Templating Required – Uses plain YAML with kustomization.yaml to define patches.
-- ✅ Environment Overlays – Manage variants (e.g., dev vs. prod) with minimal duplication.
-- ✅ Merge Patches – Modify resources (e.g., change replica count, add labels) without altering base files.
-- ✅ Native kubectl Integration – Works seamlessly with kubectl apply -k.
-- ✅ GitOps-Friendly – Works well with ArgoCD, Flux, and other GitOps tools.
+
+- ✅ **No templating required** — plain YAML with a `kustomization.yaml` per directory.
+- ✅ **Environment overlays** — manage variants with minimal duplication.
+- ✅ **Merge patches** — modify resources (replica count, labels, secrets) without editing the base.
+- ✅ **Native `kubectl` integration** — `kubectl apply -k ./deploy/kustomize/<env>`.
+- ✅ **GitOps-friendly** — consumed by ArgoCD; image tags are bumped from CI via `kustomize edit set image`.
 
 ### Project structure
+
 ```
-├── deploy/kustomize
-│   ├── base  
-│   │   ├── backend  
-|   |   |   ├── [...] # k8s files
-│   │   ├── frontend  
-|   |   |   ├── [...] # k8s files
-│   ├── dev  
-│   │   ├── [...] # dev overrides
-│   ├── stage  
-│   │   ├── [...] # stage overrides
-│   ├── prod  
-│   │   ├── [...] # prod overrides
-│   ├── demo  
-│   │   ├── [...] # demo overrides
-└── main.go
+deploy/kustomize/
+├── base/
+│   ├── backend/      # shared Deployment / Service / ConfigMap
+│   └── frontend/     # shared Deployment / Service
+├── dev/              # dev overlay
+├── stage/            # stage overlay
+├── prod/             # prod overlay
+└── demo/             # demo overlay (auth disabled)
 ```
 
-## Deployment and Stage Environments
+Each overlay directory holds a `kustomization.yaml`, environment-specific patches (`ingress.yaml`, `backend-deployment.yaml`, `config.yaml`), and a `secret-generator.yaml` with SOPS-encrypted secrets. `.sops.yaml` at the root of `deploy/kustomize/` configures the age/SOPS recipients.
 
-Our system uses multiple deployment environments to ensure smooth development, testing and production readiness. Below is an overview of the project structure and the environments and their purpose.
+## Environments
 
-### Development (dev)
+### Development (`dev`)
 
-The dev environment is used for active development. Deployments occur automatically when changes are pushed to the development branch. This environment includes debugging and development tools to facilitate the development workflow.
+Active development target. Debug/dev tooling is enabled. Deployed automatically from `develop`-style branches.
 
-### Staging (stage)
+### Staging (`stage`)
 
-The Stage environment is used for pre-production testing in a production-like environment. Debugging and development tools are disabled to more accurately simulate real-world conditions. Code is optimised to reflect production performance characteristics.
+Pre-production testing in a production-like setup. Image tags are pushed by `build-and-push.yaml` whenever a release PR is open and get applied via `kustomize edit set image` on the PR branch.
 
-### Production (prod)
+### Production (`prod`)
 
-The Prod environment is the live production environment. It serves end users and contains the fully optimised and stable version of the application.
+Live environment. Image tags are bumped on the tag push after the release PR merges.
 
-### Demo (demo)
+### Demo (`demo`)
 
-The demo environment is used for demonstration purposes. The authentication service is disabled to allow unrestricted access for demonstrating features and this environment allows potential users and stakeholders to explore the system without requiring authentication.
+Public demo ([demo.green-ecolution.de](https://demo.green-ecolution.de)) with authentication disabled and a database reset every day. Updated together with prod on every release.
+
+## CI integration
+
+`build-and-push.yaml` writes the new image references with:
+
+```bash
+cd deploy/kustomize/<env>
+kustomize edit set image backend-image=ghcr.io/.../backend:<tag>
+kustomize edit set image frontend-image=ghcr.io/.../frontend:<tag>
+kustomize edit set image init-migrations-image=ghcr.io/.../migrations-postgres:<tag>
+```
+
+See [[How-to-release]] and [[CI-CD]] for the full flow.

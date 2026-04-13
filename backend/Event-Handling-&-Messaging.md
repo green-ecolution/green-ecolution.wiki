@@ -25,12 +25,12 @@ A handler defines the logic to be executed when an event is captured by a subscr
 
 | Event                   | Purporse                                                                                                                                                                                                                                                                                                                                                                                     | Doc                                                                                                                                                  |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `update tree`          | If the tree's sensor was previously linked to a different tree, the old cluster's watering status is updated. If the tree has moved to a different cluster, both the old and new clusters are updated.                                                                                                                                                                                       | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/service/domain/treecluster#TreeClusterService.HandleUpdateTree) |
-| `create tree`          | If the sensor was previously connected to a different tree with a tree cluster, the cluster's watering status is recalculated. If the new tree has a tree cluster, an update for that cluster is triggered.                                                                                                                                                                                  | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/service/domain/treecluster#TreeClusterService.HandleCreateTree) |
-| `delete tree`          | If the status is updated, an update event is published.                                                                                                                                                                                                                                                                                                                                      | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/service/domain/treecluster#TreeClusterService.HandleDeleteTree) |
-| `receive sensor data`  | The function does three things: it retrieves the tree associated with the given sensor ID, it calculates the new watering status, and it updates it if there is a change. If the status is updated, an update event is published.                                                                                                                                                            | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/service/domain/treecluster#TreeClusterService.HandleCreateTree) |
-| `receive sensor data`  | The function finds the tree connected to the given sensor ID and checks if it is part of a tree group. If the tree is linked to a cluster, the watering status of the whole cluster is calculated using the latest sensor data. If the watering status calculated from the latest sensor data differs from the current status, the tree cluster is updated and an update event is published. | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/service/domain/treecluster#TreeClusterService.HandleCreateTree) |
-| `update watering plan` | The function finds the tree connected to the given sensor ID and checks if it is part of a tree group. If the tree is linked to a cluster, the watering status of the whole cluster is calculated using the latest sensor data. If the watering status calculated from the latest sensor data differs from the current status, the tree cluster is updated and an update event is published. | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/service/domain/treecluster#TreeClusterService.HandleCreateTree) |
+| `update tree`          | If the tree's sensor was previously linked to a different tree, the old cluster's watering status is updated. If the tree has moved to a different cluster, both the old and new clusters are updated.                                                                                                                                                                                       | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/service/domain/treecluster#TreeClusterService.HandleUpdateTree) |
+| `create tree`          | If the sensor was previously connected to a different tree with a tree cluster, the cluster's watering status is recalculated. If the new tree has a tree cluster, an update for that cluster is triggered.                                                                                                                                                                                  | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/service/domain/treecluster#TreeClusterService.HandleCreateTree) |
+| `delete tree`          | If the status is updated, an update event is published.                                                                                                                                                                                                                                                                                                                                      | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/service/domain/treecluster#TreeClusterService.HandleDeleteTree) |
+| `receive sensor data`  | The function does three things: it retrieves the tree associated with the given sensor ID, it calculates the new watering status, and it updates it if there is a change. If the status is updated, an update event is published.                                                                                                                                                            | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/service/domain/treecluster#TreeClusterService.HandleCreateTree) |
+| `receive sensor data`  | The function finds the tree connected to the given sensor ID and checks if it is part of a tree group. If the tree is linked to a cluster, the watering status of the whole cluster is calculated using the latest sensor data. If the watering status calculated from the latest sensor data differs from the current status, the tree cluster is updated and an update event is published. | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/service/domain/treecluster#TreeClusterService.HandleCreateTree) |
+| `update watering plan` | The function finds the tree connected to the given sensor ID and checks if it is part of a tree group. If the tree is linked to a cluster, the watering status of the whole cluster is calculated using the latest sensor data. If the watering status calculated from the latest sensor data differs from the current status, the tree cluster is updated and an update event is published. | [Go Doc](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/service/domain/treecluster#TreeClusterService.HandleCreateTree) |
 
 ## How to create new events?
 
@@ -40,7 +40,7 @@ A handler defines the logic to be executed when an event is captured by a subscr
 
 ### Example
 
-We will go through the code and define a new event. This event will be fired when a tree is updated. First we need to define a new [`EventType`](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/entities#EventType).
+We will go through the code and define a new event. This event will be fired when a tree is updated. First we need to define a new [`EventType`](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/entities#EventType).
 
 ```go
 //! internal/entities/events.go
@@ -54,7 +54,7 @@ const (
 )
 ```
 
-Then we create a new struct that extends [`BasicEvent`](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/entities#BasicEvent). This struct can hold necessary attributes of the state for the event (e.g. previous and new state of the tree).
+Then we create a new struct that extends [`BasicEvent`](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/entities#BasicEvent). This struct can hold necessary attributes of the state for the event (e.g. previous and new state of the tree).
 
 ```go
 //! internal/entities/events.go
@@ -68,7 +68,7 @@ type EventUpdateTree struct {
 }
 ```
 
-To subscribe to the event, we need to define a [`Subscriber`](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/worker#Subscriber) that implements the appropriate interface.
+To subscribe to the event, we need to define a [`Subscriber`](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/worker#Subscriber) that implements the appropriate interface.
 
 ```go
 //! internal/worker/subscriber.go
@@ -101,7 +101,7 @@ At this point we have defined an event and a subscriber to that event. Now we ne
 
 Subscribers register themselves to listen for specific events and handle them asynchronously. The `RunSubscription` method is responsible for managing these subscriptions by listening for incoming events of a specific type and forwarding them to the appropriate subscriber for processing. It ensures proper cleanup when the context is canceled or an error occurs. Each subscription runs in a separate goroutine to allow parallel event handling.
 
-For detailed documentation, visit the [GoDoc reference](https://pkg.go.dev/github.com/green-ecolution/green-ecolution-backend/internal/worker).
+For detailed documentation, visit the [GoDoc reference](https://pkg.go.dev/github.com/green-ecolution/green-ecolution/backend/internal/worker).
 
 ### Starting Subscribers
 

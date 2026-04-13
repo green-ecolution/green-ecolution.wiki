@@ -1,69 +1,58 @@
 # CI/CD & GitHub Actions
 
-**CI/CD (Continuous Integration & Continuous Deployment/Delivery)** is a software development approach that uses automation to quickly and reliably deliver code changes to production.
+Green Ecolution is a single monorepo at [`green-ecolution/green-ecolution`](https://github.com/green-ecolution/green-ecolution) — the frontend, backend, migrations, and Kustomize overlays are built and released together. This page describes the workflows that touch the frontend.
 
-* **Continuous Integration (CI)** ensures that code changes are automatically tested and integrated as soon as they are pushed to the repository.
-* **Continuous Deployment/Delivery (CD)** automates the release of tested code to testing or production environments.
+For the shared overview of how releases flow through the pipeline see [[CI-CD]] at the root.
 
-**GitHub Actions** is an automation platform within GitHub that enables CI/CD workflows. It allows developers to manage build, test, and deployment processes directly in their repositories.
+## Frontend-relevant workflows
 
-In this section provides an overview of specific GitHub Actions workflows that are used in this project. Below you will find details on the specific workflows:
+All workflow files live in `.github/workflows/`.
 
-## Used Workflows
+### `frontend-pr.yaml`
 
-### `build-and-push-develop.yaml`
+- **Trigger:** pull requests that touch `frontend/**` (selected via `dorny/paths-filter`).
+- **Tasks:**
+  - Sets up Node via `.node-version` and pnpm via `pnpm/action-setup`.
+  - `pnpm install --frozen-lockfile`
+  - `pnpm lint` (Prettier check + ESLint)
+  - `pnpm test` (Vitest)
+  - Builds the production bundle to catch type errors early.
 
-- Use: Automates the build and push process for the `develop` branch
-- Trigger: Activated with every push into the `develop` branch
-- Tasks:
-  - Builds the project
-  - Pushes the successfully built artefact to the GitHub artefact repository
+### `build-and-push.yaml`
 
-### `build-and-push-prod.yaml`
+Shared between backend and frontend.
 
-- Use: Automates the build and push process for production releases.
-- Trigger: Activated when a pull request from a `release` or `hotfix` branch is merged into main
-- Tasks:
-  - Extracts the version from the branch name
-  - Creates a GitHub release
-  - Merges main into develop
-  - Builds and pushes the Docker image to GitHub Container Registry (GHCR)
-  - Notifies the management repository to update submodules
+- **Trigger:**
+  - On release PRs (PRs labeled `autorelease: pending` by release-please) → stage build.
+  - On `v*` tag push → production build.
+  - `workflow_dispatch` → choose stage or prod manually.
+- **Frontend job (`build-frontend`):**
+  - Uses `docker/build-push-action@v7` with `context: ./frontend`, `file: ./frontend/Dockerfile`.
+  - Build args: `ENV`, `BASEURL=/api`, `APP_VERSION`.
+  - Pushes `ghcr.io/green-ecolution/green-ecolution/frontend:<tag>`.
+- Downstream, `update-kustomize` bumps the image tag in `deploy/kustomize/{stage,prod,demo}/kustomization.yaml` via `kustomize edit set image`.
 
-### `build-and-push-stage.yaml`
+### `release-please.yaml`
 
-- Use: Automates the build and push process for the staging environment.
-- Trigger: Activated on push to `release` or `hotfix` branches, or manually via workflow dispatch.
-- Tasks:
-  - Extracts the version from the branch name
-  - Builds and pushes the Docker image to GitHub Container Registry (GHCR)
-  - Notifies the management repository to update submodules
+- **Trigger:** push to `main`, `workflow_dispatch`.
+- **Task:** Opens or updates the release PR based on Conventional Commits. Bumps `frontend/package.json` and `frontend/app/package.json` via `extra-files` in `release-please-config.json`. See [[How-to-release]].
 
-### `build-and-test-on-pr.yaml`
+### `nightly.yaml`
 
-- Use: Ensures that pull requests (PRs) are built and tested before they are merged into the main branch
-- Trigger: Activated when a new pull request is created against the `develop` branch
-- Tasks:
-  - Builds the state of the PR
-  - Executes all defined tests to ensure the integrity of the code
-  
-### `create-pr-on-backend-api-change.yaml`
+- **Trigger:** cron schedule + `workflow_dispatch`.
+- **Task:** Nightly rebuild/regeneration used to keep dev images fresh.
 
-- Use: Automates the creation of pull requests when changes are made to the backend or the API
-- Trigger: Activated by changes in the API definition from the backend, is triggered by the backend workflow
-- Tasks:
-  - Automatically creates a new pull request with the changes made
-  - Ensures that changes to the API in the backend are compatible with the frontend
+### `coverage.yaml`
 
-### `notify-on-new-issue.yaml`
-- Use: Sends notifications in Discord when a new issue is created
-- Trigger: Activated when a new issue is created.
-- Tasks:
-  - Sends a notification in Discord to a channel to inform about the new issue
+- Publishes the coverage badge at `.badges/main/coverage.svg` on the `badges` branch after test runs.
 
-### `notify-on-reviewer-needed.yaml`
+### `dependabot-auto-merge.yml`
 
-- Use: Sends notifications in Discord when a pull request requires a reviewer. Is triggered when the `need-reviewer` tag is set in the PR.
-- Trigger: Activated when a pull request is created and the `need-reviewer` tag is set.
-- Tasks:
-  - Sends a notification in Discord to a channel to inform about the review
+- Auto-merges low-risk Dependabot PRs that pass CI.
+
+## Notifications & project automation
+
+`draft-new-release.yaml`, `release-issue.yaml`, `project-sync.yaml`, `sprint-end.yaml`, `pr-issue-link.yaml`, `checklist-check.yaml`, `add-to-project.yaml` power the team's Discord/Jira/GitHub Project workflows. They are not frontend-specific but fire on the shared repo events.
+
+> [!NOTE]
+> The old split-repo workflows (`build-and-push-develop`, `build-and-push-stage`, `build-and-push-prod`, `create-pr-on-backend-api-change`, …) no longer exist. They were consolidated into `build-and-push.yaml` when the codebases were merged into the monorepo.

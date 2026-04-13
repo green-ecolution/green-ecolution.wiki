@@ -1,4 +1,4 @@
-Welcome to the green-ecolution-backend wiki!
+Welcome to the Green Ecolution backend documentation.
 
 ![image](https://github.com/user-attachments/assets/c69e28cd-44ec-44e7-8d64-447bad7f4fd9)
 

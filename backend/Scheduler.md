@@ -2,7 +2,7 @@ A scheduler automates the execution of tasks at predefined times or intervals. I
 
 ## Creating a new scheduled task
 
-To implement a new scheduled task, the [generic scheduler](https://github.com/green-ecolution/green-ecolution-backend/blob/develop/internal/worker/scheduler.go) should be used. The source code for this can be found in the `/internal/worker/scheduler.go` file. The scheduler requires a time interval specification, indicating when the task should be executed, and a function defining the task to be executed.
+To implement a new scheduled task, the [generic scheduler](https://github.com/green-ecolution/green-ecolution/blob/main/backend/internal/worker/scheduler.go) should be used. The source code for this can be found in the `/internal/worker/scheduler.go` file. The scheduler requires a time interval specification, indicating when the task should be executed, and a function defining the task to be executed.
 
 General scheduler tasks can be triggered in the `/internal/server/http/server.go` file.
 

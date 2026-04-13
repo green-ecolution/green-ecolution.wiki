@@ -1,26 +1,39 @@
-The Green Ecolution Frontend can be run as a Docker container. The prebuilt image is available in the GitHub Container Registry and can be pulled using the following command:
+The Green Ecolution frontend is packaged as a Docker image. The prebuilt image lives in the GitHub Container Registry:
 
 ```bash
-docker pull ghcr.io/green-ecolution/green-ecolution-frontend:latest
+docker pull ghcr.io/green-ecolution/green-ecolution/frontend:latest
 ```
 
-To start the container, run:
+To start the container standalone:
 
 ```bash
-docker run -d -p 80:80 --name green-ecolution-frontend ghcr.io/green-ecolution/green-ecolution-frontend:latest
+docker run -d -p 80:80 --name ge-frontend \
+  ghcr.io/green-ecolution/green-ecolution/frontend:latest
 ```
 
-This will launch the container in the background, making it accessible via port 80.
+The frontend expects the backend to be reachable under `/api`. In the full compose stack, Traefik is responsible for routing `/api` to the backend container; see `compose.app.yaml` at the repo root.
 
-> [!NOTE]
-> The frontend may require a running backend service to function correctly. By default, it expects the backend to be available under `/api`. Ensure that the backend is running and accessible before starting the frontend.
+## Dockerfile overview
 
-## Dockerfile Overview
+The image is built via a two-stage Dockerfile at `frontend/Dockerfile`:
 
-The Docker image follows a multi-stage build strategy to efficiently containerize the application:
+1. **`base` / `build`** — `node:25-alpine`. Installs pnpm, runs `pnpm install --frozen-lockfile`, then either `pnpm build` (prod) or `pnpm build:stage` (stage) depending on the `ENV` build arg.
+2. **`runner`** — `nginx:1.29`. Serves `frontend/app/dist/` via Nginx with a SPA fallback to `index.html`.
 
-- **OpenAPI Builder Stage:** Generates a client for backend communication from the OpenAPI specification.
-- **Web Builder Stage:** Installs dependencies, builds the backend client, and compiles the frontend application.
-- **Nginx Stage:** Serves the built frontend using Nginx with a custom configuration.
+### Build args
 
-The frontend is built with Node.js and served via Nginx, ensuring a lightweight and performant deployment.
+| Arg           | Default | Notes                                                                          |
+| ------------- | ------- | ------------------------------------------------------------------------------ |
+| `ENV`         | `prod`  | `dev` / `stage` switches to `pnpm build:stage`.                                |
+| `BASEURL`     | `/api`  | Injected as `VITE_BACKEND_BASEURL` at build time.                              |
+| `APP_VERSION` | `""`    | Version string embedded as `__APP_VERSION__` — set to the release tag in CI.   |
+
+## Nginx configuration
+
+The image ships a minimal `nginx.conf`:
+
+- Listens on port 80.
+- `location /status { stub_status on; }` for health checks.
+- SPA fallback: `try_files $uri $uri/ /index.html;` so client-side routes like `/cluster/42` hit `index.html`.
+
+See [[CI-CD]] for how the image is built and tagged in GitHub Actions.

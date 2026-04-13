@@ -6,7 +6,7 @@ This system use data seeder for the following reasons:
 
 The regions in the database need to be defined as the system needs to know exactly where each region is geographically located in the backend. In this way, the regions can be determined automatically when a tree cluster is created or updated, based on the centre point of all trees in that cluster. In this example, we use the different districts of Flensburg, Germany.
 
-Link to seeder: [01_regions.sql](https://github.com/green-ecolution/green-ecolution-backend/blob/develop/internal/storage/postgres/seed/01_regions.sql)
+Link to seeder: [01_regions.sql](https://github.com/green-ecolution/green-ecolution/blob/main/backend/internal/storage/postgres/seed/01_regions.sql)
 
 The geometry is MultiPolygon geometry in Well-Known Binary (WKB) format to describe geographic shape.
  * The first few bytes (0106000020E6100000) indicate the type of geometry.
@@ -16,7 +16,7 @@ The geometry is MultiPolygon geometry in Well-Known Binary (WKB) format to descr
 ### Demo data
 Some demo data is added for development, testing, and quality assurance purposes. These data help simulate real-world scenarios and ensure that the application behaves as expected in various situations. However, this data is not necessary in the production environment and can be safely removed once the testing phase is complete.
 
-Link to seeder: [99_demo_data.sql](https://github.com/green-ecolution/green-ecolution-backend/blob/develop/internal/storage/postgres/seed/99_demo_data.sql)
+Link to seeder: [99_demo_data.sql](https://github.com/green-ecolution/green-ecolution/blob/main/backend/internal/storage/postgres/seed/99_demo_data.sql)
 
 ### Data seeder for tests
 The test folder in the seeded data directory contains data seeders specifically used by the backend unit tests. These seeders populate the test database with predefined data, ensuring that the unit tests run in a consistent and controlled environment.

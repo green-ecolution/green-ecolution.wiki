@@ -5,7 +5,7 @@ Migrations always need `up` and `down` statements:
 * `up`: Defines the changes to apply to the database (e.g., adding a table or altering a schema).
 * `down`: Provides the rollback logic to undo the changes made by the up statement, ensuring you can revert to a previous state if necessary.
 
-All migrations can be found in the `/internal/storage/postgres/migrations` directory.
+All migrations live in `backend/internal/storage/postgres/migrations/`. At the time of writing, there are 27 migrations; the newest are for the 2025 watering-plan fields (`gpx_url`, `duration`, `refills`), the `archive_vehicle` flag, `last_watered` on trees, and the `just_watered` watering status.
 
 ## Commands
 

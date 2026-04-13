@@ -1,6 +1,10 @@
+## Concept
+
+User management is **not** implemented by the backend. Instead, the backend integrates with an external OpenID Connect (OIDC) provider — currently [**Keycloak**](https://www.keycloak.org/), but the architecture accommodates any OIDC-compliant provider.
+
 ### What is an OpenID Connect (OIDC) Provider?
 
-An **OpenID Connect (OIDC) provider** is a service that helps with identity and authentication. It is based on the **OAuth 2.0 protocol** and provides a standard way to verify users securely. It allows Single Sign-On (SSO), so users can log in once and access different services. It also provides tokens that allow users to access APIs securely. More about it you can folow [datatracker.ietf.org](https://datatracker.ietf.org/doc/html/rfc6749)
+An **OpenID Connect (OIDC) provider** is a service that helps with identity and authentication. It is based on the **OAuth 2.0 protocol** and provides a standard way to verify users securely. It allows Single Sign-On (SSO), so users can log in once and access different services. It also provides tokens that allow users to access APIs securely. More about it can be found in [RFC 6749 on datatracker.ietf.org](https://datatracker.ietf.org/doc/html/rfc6749).
 
 ### OIDC Configuration in our System
 In our backend system, the **OIDC provider** is set up using a central configuration structure. This structure defines all important endpoints and access details. These values are loaded from a YAML configuration file. The file contains:

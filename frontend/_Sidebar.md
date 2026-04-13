@@ -1,20 +1,24 @@
 ## Home
 1. [Purpose of the project](Home)
-2. [[Tech-Stack]]
+1. [[Tech-Stack]]
 
 ## Architecture
 1. [[Backend Client]]
 1. [[Dependencies]]
-1. [[Enviroment variables]]
-1. [[yarn workspaces]]
+1. [[Environment Variables]]
+1. [[Workspaces]]
+1. [[UI Package]]
 
 ## Setup & Installation
-1. [[Local development]]
+1. [[Local Development]]
 1. [[How to demo]]
 
 ## Design Guidelines
 1. [[Styling Strategy]]
 1. [[Components]]
+
+## Features
+1. [[PWA]]
 
 ## Deployment
 1. [[CI/CD]]

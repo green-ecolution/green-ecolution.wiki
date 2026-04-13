@@ -16,7 +16,7 @@ To set up a local environment to work with our system, spin up a container as de
 Let's assume that we set up Vroom in a Docker Compose file like this:
 
 ```yaml
-#! .docker/docker-compose.infra.yaml
+#! compose.yaml (repo root)
 
 services:
   # [...]

@@ -1,190 +1,145 @@
-## Preparation
+> [!NOTE]
+> The backend is part of the [monorepo](https://github.com/green-ecolution/green-ecolution) at `backend/`. Most commands are invoked from the **repo root** via the shared `Makefile`.
 
-The following dependencies are required to start the backend:
+## Prerequisites
 
-- [Golang](https://go.dev/) as the programming language (`>=1.24`)
-- [Make](https://www.gnu.org/software/make/) as a build helper
-- [Docker](https://www.docker.com/) is not strictly required but highly recommended
+- [Go](https://go.dev/) `>= 1.25` — CGO must be enabled (uses `go-geos` for PostGIS).
+- [GNU Make](https://www.gnu.org/software/make/)
+- [Docker](https://www.docker.com/) + Docker Compose — runs Postgres, Keycloak, MinIO, Valhalla, VROOM, pgAdmin, and Traefik.
+- [pnpm 10](https://pnpm.io/) — the backend binary embeds the built frontend.
 
-The installation depends on the operating system and is not described here [(see Golang documentation)](https://go.dev/). The required tools can be installed using make as follows:
+### Install build tools
 
 ```bash
-make setup       # for linux
-make setup/macos # for macOS
+make setup
 ```
 
-`make setup` installs all necessary tools. Additional dependencies required by the system are described in the following sections.
+Downloads Go modules and runs `pnpm install` for the frontend. Go tools (`air`, `sqlc`, `goose`, `swag`, `mockery`, `goverter`, `golangci-lint`) are pinned in `backend/go.mod` and invoked via `go tool <name>` — no separate install needed.
 
-### Linux Setup
+### System libraries (Linux)
 
-On Linux, additional dependencies need to be installed.
+PostGIS bindings need the native libraries:
 
 <details>
-  <summary><code><b>yq</b></code></summary>
+<summary><b>geos</b></summary>
 
-```
-wget https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/bin/yq && \
-  chmod +x /usr/bin/yq
-```
-
-> [!NOTE]  
-> There are different versions of yq. The required version is: <https://github.com/mikefarah/yq>
-
+| Distribution | Command                       |
+| ------------ | ----------------------------- |
+| Arch         | `sudo pacman -S geos`         |
+| Ubuntu       | `sudo apt install libgeos-dev` |
+| Alpine       | `apk add geos-dev`            |
 </details>
 
 <details>
-  <summary><code><b>geos</b></code></summary>
+<summary><b>proj</b></summary>
 
-#### Arch Linux
-
-```
-sudo pacman -S geos
-```
-
-#### Ubuntu
-
-```
-sudo apt install libgeos-dev
-```
-
-#### Alpine
-
-```
-apk add geos-dev
-```
-
+| Distribution | Command                       |
+| ------------ | ----------------------------- |
+| Arch         | `sudo pacman -S proj`         |
+| Ubuntu       | `sudo apt install libproj-dev` |
+| Alpine       | `apk add proj-dev`            |
 </details>
 
-<details>
-  <summary><code><b>proj</b></code></summary>
+### Nix
 
-#### Arch Linux
+A flake-based shell is available from the repo root:
 
-```
-sudo pacman -S proj
-```
-
-#### Ubuntu
-
-```
-sudo apt install libproj-dev
-```
-
-#### Alpine
-
-```
-apk add proj-dev
-```
-
-</details>
-
-<details>
-  <summary><code><b>sops/age</b></code></summary>
-
-#### Arch Linux
-
-```
-sudo pacman -S sops age
-```
-
-#### Ubuntu
-
-The latest sops releases can be found at <https://github.com/getsops/sops/releases>. At the time of writing, the latest version is v3.9.4 and can be installed with:
-
-```
-# Download the binary
-curl -LO https://github.com/getsops/sops/releases/download/v3.9.4/sops-v3.9.4.linux.amd64
-
-# Move the binary in to your PATH
-mv sops-v3.9.4.linux.amd64 /usr/local/bin/sops
-
-# Make the binary executable
-chmod +x /usr/local/bin/sops
-```
-
-</details>
-
-#### Nix
-
-A nix shell via flake is available :nerd_face:
 ```bash
 nix develop
 ```
 
-### macOS Setup
+### macOS
 
-`make setup/macos` installs all additional dependencies using brew. Ensure that brew is installed and active: <https://brew.sh/>
+Install dependencies via Homebrew (`brew install geos proj`). CGO is enabled by default on macOS.
 
-### Windows Setup
-The Windows-only development environment is not supported by us and is not described here. Use WSL and skip to the Linux setup chapter. Or go your own way and find all the necessary dependencies for Windows and run them that way (but don't blame us).
+### Windows
+
+Native Windows is not supported. Use WSL2 and follow the Linux steps.
 
 ## Configuration
 
-The configuration files are located under `config/` and are encrypted in this repository. They can be decrypted using `sops`. To decrypt the configurations, the private key must be available. The private key is stored securely (e.g., in Vaultwarden) and can be downloaded from there. It must be placed in the file `$XDG_CONFIG_HOME/age/keys.txt` (see [sops docs](https://getsops.io/docs/) for more informationen).
+The default configuration is committed at `config/config.default.yaml`. Per-environment overrides live next to it (`config.dev.yaml`, `config.stage.yaml`, `config.prod.yaml`, `config.demo.yaml`).
 
-```bash
-make config/dec ENV=[dev,stage,prod]   # default: dev
-```
-
-`make` decrypts the configurations and places them under `config/`. The application will not start if the configuration is not decrypted. If the configuration is modified, it must be re-encrypted before committing it to the repository.
-
-```bash
-make config/all                      # encrypts all configurations
-make config/enc ENV=[dev,stage,prod] # default: dev
-```
-
-If you don't have access to the private sops key, you will need to create your own configuration. Create a configuration file (e.g. `config/config.dev.yaml`) and fill it with the values mentioned in [[Configuration]].
+Configuration is loaded with Viper — YAML **and** environment variables (prefix `GE_`, nested keys separated by `_`). Example: `server.database.host` ⇔ `GE_SERVER_DATABASE_HOST`. See [[Configuration]] for the full key reference.
 
 ## Infrastructure
 
-The application requires various infrastructure components to function. These components are packaged in Docker containers and can be started using `docker-compose`
+Everything the backend depends on is defined in the root `compose.yaml`:
 
 ```bash
-make infra/up   # starts the infrastructure
-make infra/down # stop the infrastructure
+make infra/up     # start infrastructure (keeps volumes between restarts)
+make infra/stop   # stop containers, keep volumes
+make infra/down   # stop and delete volumes
 ```
 
-The infrastructure consists of the following components:
+Services started:
 
-- `postgres` (database)
-- `pgadmin` (database management tool)
-- `valhalla` (routing)
-- `ors` (routing)
-- `vroom` (routing optimizing)
+| Service        | Image                                            | Purpose                                                  |
+| -------------- | ------------------------------------------------ | -------------------------------------------------------- |
+| `db`           | `postgis/postgis:17-3.5-alpine`                  | PostgreSQL + PostGIS for the backend and Keycloak        |
+| `pgadmin`      | `dpage/pgadmin4:9.14.0`                          | Web UI at `pgadmin.localhost`                            |
+| `keycloak`     | `quay.io/keycloak/keycloak:26.5`                 | OIDC provider at `auth.localhost`                        |
+| `storage`      | `minio/minio:RELEASE.2025-09-07T16-13-09Z`       | S3-compatible object store at `minio.localhost`          |
+| `valhalla`     | `ghcr.io/gis-ops/docker-valhalla/valhalla:3.5.1` | Routing engine                                           |
+| `vroom`        | `ghcr.io/vroom-project/vroom-docker:v1.15.0`     | Vehicle routing optimization                             |
+| `reverse-proxy` | `traefik:v3.6.13`                               | Single entrypoint on `:3000` (HTTP) / `:3443` (HTTPS)    |
+
+> [!TIP]
+> For HTTPS with valid certificates (required to test PWA behavior on mobile devices), `make run/dev` reads Porkbun API keys from `.env` and obtains Let's Encrypt certificates via DNS-01. See the repo `README.md` and `make dns/setup` / `make dns/cleanup`.
 
 ### Database
 
-A PostgreSQL database is started as part of the Docker Compose infrastructure. It uses default configurations and can be managed via pgAdmin. The database is initialized with migration files.
-
 ```bash
-make migrate/reset && make migrate/up && make seed/up
+make migrate/up        # apply migrations
+make migrate/new name=add_something  # scaffold a new migration
+make seed/up           # seed demo data (runs migrate/up first)
 ```
 
-#### pgAdmin
+See [[Migrations]] and [[Seeding data]].
 
-The database can be managed via pgAdmin, a web interface for PostgreSQL. It is accessible at <http://localhost:5050>
+## Running the backend
 
-## Startup
-
-### 🐳 Docker
-
-The application can also be started using Docker. This approach has the advantage that it runs in an isolated environment without requiring dependencies to be installed on the host system. This means that system dependencies like `proj` or `geos` do not need to be installed manually.
-
-To start the application via [Docker](https://www.docker.com/), the configuration files must be correctly placed. `sops/age` is required along with the organization's private key to decrypt the encrypted configuration files in the repository so that Docker can use them (or use your own configuration file).
-
-### Execution
-
-Once the configuration files are available, the process can be started with:
+### Full dev stack (recommended)
 
 ```bash
-make run/docker ENV=[dev,stage,prod] # default dev
+make run/dev
 ```
 
-### 🚀 Local
+Starts infrastructure via Traefik, runs the backend with `air` (hot reload) on `:3030`, and runs the Vite dev server on `:5173` — both exposed through Traefik at `APP_PROTO://APP_HOST:APP_PORT`.
 
-Once all configurations such as database and credentials are set up, the application can be launched. The Go application can be run using `go run .` or `air`. air' provides a hot reload mechanism for Golang applications. These commands are also bundled in the make file
+### Live-reload only
 
 ```bash
-make run      # execute binary
-make run/live # execute air for hot reload
+make run/live    # go tool air in ./backend
 ```
+
+Expects a running database; start infrastructure first with `make infra/up`.
+
+### Build and run
+
+```bash
+make build        # builds frontend + backend binary into ./bin/green-ecolution
+make run
+```
+
+### Docker Compose (infrastructure + app)
+
+```bash
+make run/docker
+```
+
+Rebuilds the backend and frontend images and starts the full stack via `compose.yaml` + `compose.app.yaml`.
+
+## Code generation
+
+```bash
+make generate         # sqlc + go generate (goverter mappers, mockery mocks, swag docs)
+make generate/client  # regenerate the published Go client under backend/pkg/client
+```
+
+Run after:
+
+- Adding/changing SQL in `backend/internal/storage/postgres/queries/`
+- Adding/changing migrations
+- Adding/changing entities or mappers
+- Adding/changing HTTP handlers (refreshes `backend/docs/swagger.json`)

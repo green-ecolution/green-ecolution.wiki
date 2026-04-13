@@ -4,7 +4,7 @@ Green Ecolution provides a service for managing watering planning. Users can cre
 
 [[Vroom]] is used to optimize irrigation points that need to be visited and to implement a refill logic. Essentially, Vroom is responsible for optimizing the irrigation schedule.
 
-To generate the actual route, [[OpenRouteService]] or [[Valhalla]] are utilized. These services compute the route, which is then formatted as GeoJSON for display in the frontend. Additionally, a GPX file is generated and uploaded to an S3 bucket. This GPX file can be accessed by an external app to enable navigation along the planned route.
+To generate the actual route, [[Openrouteservice]] or [[Valhalla]] are utilized. These services compute the route, which is then formatted as GeoJSON for display in the frontend. Additionally, a GPX file is generated and uploaded to an S3 bucket. This GPX file can be accessed by an external app to enable navigation along the planned route.
 
 ## Flow
 

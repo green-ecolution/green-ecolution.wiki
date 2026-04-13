@@ -1,24 +1,42 @@
-## Style Guidelines
+## Style guidelines
 
-The design of the application was created using [Figma](https://www.figma.com), a software for UX/UI design and prototyping. This section outlines the key design guidelines to ensure a consistent development process. By following these guidelines, new components can be seamlessly integrated into the existing design, maintaining a unified and cohesive look throughout the user interface.
+The design was created in [Figma](https://www.figma.com) and this page captures the rules every new component should honor.
 
 ### Fonts
-The design uses two different fonts:
-1. [Lato](https://fonts.google.com/specimen/Lato) for headlines
-2. [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) for the text body
+
+Two typefaces:
+
+1. [Lato](https://fonts.google.com/specimen/Lato) — headlines
+2. [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) — body copy
 
 ### Colors
-The design of the application uses four main colors. Additional colors can be used as long as they are based on this palette, for example, by lightening or darkening them with black or white. The background color is always the light gray tone, while the body text is consistently in black. This ensures a cohesive and visually harmonious appearance.
+
+Four core colors — derivatives (lighter/darker tints) are welcome, additional palettes should stay in the same tonal family. Default background is the light grey tone, default body text is near-black.
 
 - light green: `#ACB63B`
-- dark green: `#4C7741`
-- light grey: `#FCFCFC`
-- dark grey: `#171717`
-
-All other used colors can be found in the `tailwind.config.ts`.
+- dark green:  `#4C7741`
+- light grey:  `#FCFCFC`
+- dark grey:   `#171717`
 
 ![colors](https://github.com/user-attachments/assets/7baad253-8187-459e-9623-cb442b8d5dd3)
 
-For accessibility reasons, not all color combinations should be used. To ensure sufficient contrast and readability, refer to the following graphic, which was created using [ EightShapes Contrast Grid](https://contrast-grid.eightshapes.com). This helps maintain an inclusive design that is accessible to all users.
+For accessibility, not every combination is legal. Use the contrast grid below ([ EightShapes Contrast Grid](https://contrast-grid.eightshapes.com)) when picking foreground/background pairs:
 
 ![contrast](https://github.com/user-attachments/assets/f938c860-e1ce-4524-b977-8706edae7c37)
+
+## Tailwind CSS v4
+
+Styling is driven by [TailwindCSS v4](https://tailwindcss.com/) via the `@tailwindcss/vite` plugin. Tailwind v4 adopts a **CSS-first configuration** — colors and fonts are declared inside CSS (usually `frontend/app/src/css/index.css`) using the `@theme` directive instead of a `tailwind.config.ts`:
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #4C7741;
+  --color-primary-light: #ACB63B;
+  --font-display: "Lato", "sans-serif";
+  --font-body: "Nunito Sans", "sans-serif";
+}
+```
+
+Design tokens defined this way are consumed via utility classes (`bg-primary`, `text-primary-light`, `font-display`, …) across both the app and the `@green-ecolution/ui` package, keeping the look consistent. See [[UI-Package]] for how the shared library re-exports the theme.

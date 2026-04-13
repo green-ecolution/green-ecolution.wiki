@@ -21,6 +21,8 @@ The database comprises seven main tables and three relationship tables that map 
 * **watering_plans_users**: links watering plans with users
 * **watering_plans_tree_clusters**: links watering plans with tree clusters
 
+Since the initial schema, notable additions (2025) include `watering_plans.gpx_url`, `watering_plans.duration`, `watering_plans.refills`, `trees.last_watered`, `vehicles.archived`, and the `just_watered` watering-status enum value. The concrete schema is always derivable from the migrations in `backend/internal/storage/postgres/migrations/` — see [[Migrations]].
+
 The following diagram reflects the relationships between the tables and does not indicate the specific data fields present within each table. Certain details have been omitted as the fields within each table frequently change due to ongoing refactoring and development.
 
 <img width="878" alt="image" src="https://github.com/user-attachments/assets/dffe50bb-10d7-4d8f-9d7c-aa1b5f8004e7" />

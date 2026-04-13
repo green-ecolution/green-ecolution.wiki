@@ -1,4 +1,4 @@
-Once our backend successfully decodes and validates the incoming [`MQTT payload`](https://github.com/green-ecolution/green-ecolution-backend/wiki/Payload) from [`The Things Stack Cloud (TTN)`](https://github.com/green-ecolution/green-ecolution-backend/wiki/What-is-TTN%3F), the structured sensor data is reliably stored and managed within our internal system for analysis and evaluation. This data later enables us to determine the watering status of individual trees and tree clusters.
+Once our backend successfully decodes and validates the incoming [`MQTT payload`](https://github.com/green-ecolution/green-ecolution/wiki/backend/Payload) from [`The Things Stack Cloud (TTN)`](https://github.com/green-ecolution/green-ecolution/wiki/backend/What-is-TTN%3F), the structured sensor data is reliably stored and managed within our internal system for analysis and evaluation. This data later enables us to determine the watering status of individual trees and tree clusters.
 
 The validated sensor data is first saved into the database. Each sensor has a record in the `sensors` table. If the sensor does not already exist, we create a new record and save it in the database:
 
@@ -63,4 +63,4 @@ s.publishNewSensorDataEvent(ctx, sensorData)
 
 This process ensures that sensor data is accurately stored, updated when necessary, and made available for analysis and real-time decision-making.
 
-For a complete overview of the implementation logic, you can explore the [internal/service/domain/sensor/mqtt.go](https://github.com/green-ecolution/green-ecolution-backend/blob/develop/internal/service/domain/sensor/mqtt.go) file.
+For a complete overview of the implementation logic, you can explore the [internal/service/domain/sensor/mqtt.go](https://github.com/green-ecolution/green-ecolution/blob/main/backend/internal/service/domain/sensor/mqtt.go) file.
