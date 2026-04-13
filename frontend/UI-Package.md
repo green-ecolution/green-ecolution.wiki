@@ -55,4 +55,4 @@ Addons in use: `@storybook/addon-a11y` (axe accessibility checks) and `@storyboo
 
 ## Versioning and publishing
 
-The package is currently versioned at `0.1.0` and used in-tree via the workspace protocol. Releases are driven by the monorepo-wide release-please flow (see [[How-to-release]]). External publishing to npm is not part of the current release process.
+The package is currently versioned at `0.1.0` and used in-tree via the workspace protocol. Releases are driven by the monorepo-wide release-please flow (see [How to release](../How-to-release)). External publishing to npm is not part of the current release process.

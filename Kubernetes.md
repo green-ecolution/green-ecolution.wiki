@@ -28,7 +28,7 @@ All components expose Services; ingress/routing is handled per-environment via t
 
 ## Supporting infrastructure
 
-- **Keycloak** — identity & access management (OIDC provider). See [[backend/OIDC-Provider|backend/OIDC-Provider]].
+- **Keycloak** — identity & access management (OIDC provider). See [OIDC Provider](backend/OIDC-Provider).
 - **PostgreSQL + PostGIS** — primary database.
 - **MinIO / S3** — object storage for generated GPX route files.
 - **Valhalla + VROOM** — routing and vehicle-routing optimization (can also be reached externally).

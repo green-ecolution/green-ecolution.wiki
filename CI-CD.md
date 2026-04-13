@@ -15,8 +15,8 @@ Since the frontend and backend were consolidated into a single monorepo, the pip
 
 ## Page map
 
-- Backend-focused workflows and details → [[CI/CD Pipeline|backend/CI-CD-Pipeline]]
-- Frontend-focused workflows → [[CI/CD|frontend/CI-CD]]
+- Backend-focused workflows and details → [CI/CD Pipeline](backend/CI-CD-Pipeline)
+- Frontend-focused workflows → [CI/CD](frontend/CI-CD)
 - Manual release checklist → [[How-to-release]]
 - Kubernetes deployment target → [[Kubernetes]]
 - Environment overlays → [[Kustomize]]

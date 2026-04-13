@@ -2,7 +2,7 @@
 
 Green Ecolution is a single monorepo at [`green-ecolution/green-ecolution`](https://github.com/green-ecolution/green-ecolution) — the frontend, backend, migrations, and Kustomize overlays are built and released together. This page describes the workflows that touch the frontend.
 
-For the shared overview of how releases flow through the pipeline see [[CI-CD]] at the root.
+For the shared overview of how releases flow through the pipeline see the [CI-CD overview](../CI-CD) at the root.
 
 ## Frontend-relevant workflows
 
@@ -35,7 +35,7 @@ Shared between backend and frontend.
 ### `release-please.yaml`
 
 - **Trigger:** push to `main`, `workflow_dispatch`.
-- **Task:** Opens or updates the release PR based on Conventional Commits. Bumps `frontend/package.json` and `frontend/app/package.json` via `extra-files` in `release-please-config.json`. See [[How-to-release]].
+- **Task:** Opens or updates the release PR based on Conventional Commits. Bumps `frontend/package.json` and `frontend/app/package.json` via `extra-files` in `release-please-config.json`. See [How to release](../How-to-release).
 
 ### `nightly.yaml`
 

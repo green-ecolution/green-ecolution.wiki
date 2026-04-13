@@ -36,4 +36,4 @@ The image ships a minimal `nginx.conf`:
 - `location /status { stub_status on; }` for health checks.
 - SPA fallback: `try_files $uri $uri/ /index.html;` so client-side routes like `/cluster/42` hit `index.html`.
 
-See [[CI-CD]] for how the image is built and tagged in GitHub Actions.
+See the [CI-CD overview](../CI-CD) for how the image is built and tagged in GitHub Actions.

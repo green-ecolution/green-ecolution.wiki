@@ -61,7 +61,7 @@ Without a user-visible change (`feat`/`fix`/`perf`/`revert`) release-please will
 ## Related
 
 - [[CI-CD]] — pipeline overview.
-- [[backend/CI-CD-Pipeline|backend/CI-CD-Pipeline]] — backend workflows in detail.
-- [[frontend/CI-CD|frontend/CI-CD]] — frontend workflows.
+- [Backend CI/CD Pipeline](backend/CI-CD-Pipeline) — backend workflows in detail.
+- [Frontend CI/CD](frontend/CI-CD) — frontend workflows.
 - [[Kustomize]] — overlays that are bumped at release time.
 - [release-please documentation](https://github.com/googleapis/release-please)
